@@ -1,0 +1,242 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8">
+<title>DVUS Launcher</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 90,27 90,73 50,96 10,73 10,27' fill='%23111' stroke='%234ade80' stroke-width='6'/%3E%3Ctext x='50' y='62' font-family='Arial' font-weight='900' font-size='38' text-anchor='middle' fill='%234ade80'%3EDV%3C/text%3E%3C/svg%3E">
+<style>
+body {
+    margin: 0;
+    background: #000;
+    height: 100vh;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+}
+#logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+#logo svg {
+    width: 120px;
+    height: 120px;
+    filter: drop-shadow(0 0 18px rgba(74, 222, 128, 0.35));
+}
+#logo .wordmark {
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: white;
+    margin-left: 8px;
+}
+#logo .wordmark b {
+    background: linear-gradient(90deg, #4ade80, #22d3ee);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+#logo .sub {
+    color: #777;
+    font-size: 13px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+}
+#buttons {
+    display: flex;
+    gap: 24px;
+}
+.launchCol {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+.launch-btn {
+    padding: 25px 60px;
+    font-size: 28px;
+    font-weight: bold;
+    color: white;
+    background: #444;
+    border: 2px solid #666;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.launch-btn:hover {
+    background: #555;
+    transform: scale(1.05);
+}
+.launch-btn.default {
+    border-color: #4ade80;
+    box-shadow: 0 0 16px rgba(74, 222, 128, 0.25);
+}
+
+#hint {
+    color: #777;
+    font-size: 12.5px;
+    text-align: center;
+}
+.toggleGroup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #aaa;
+    font-size: 14px;
+    user-select: none;
+}
+.toggleGroup span.active {
+    color: #4ade80;
+    font-weight: bold;
+}
+
+.switch {
+    position: relative;
+    width: 52px;
+    height: 28px;
+}
+.switch input { display: none; }
+.slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #555;
+    border-radius: 28px;
+    transition: 0.2s;
+}
+.slider::before {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+}
+input:checked + .slider {
+    background: #4ade80;
+}
+input:checked + .slider::before {
+    transform: translateX(24px);
+}
+</style>
+</head><body>
+
+<div id="logo">
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="DVUS logo">
+        <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#4ade80"/>
+                <stop offset="1" stop-color="#22d3ee"/>
+            </linearGradient>
+        </defs>
+        <polygon points="60,5 108,32 108,88 60,115 12,88 12,32" fill="#0b0b0b" stroke="url(#g)" stroke-width="5" stroke-linejoin="round"/>
+        <!-- D -->
+        <path d="M27 40 H42 Q58 40 58 60 Q58 80 42 80 H27 Z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+        <!-- V -->
+        <path d="M63 42 L77 80 L91 42" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="wordmark">D<b>VUS</b></div>
+    <div class="sub">Launcher</div>
+</div>
+
+<div id="buttons">
+    <div class="launchCol">
+        <button id="hub" class="launch-btn">Open DVUS Launcher</button>
+        <label class="toggleGroup">
+            <span id="labelHub">DVUS Launcher</span>
+            <span class="switch">
+                <input type="checkbox" id="hubToggle">
+                <span class="slider"></span>
+            </span>
+        </label>
+    </div>
+    <div class="launchCol">
+        <button id="os" class="launch-btn">Open DVUS OS</button>
+        <label class="toggleGroup">
+            <span id="labelOs">DVUS OS</span>
+            <span class="switch">
+                <input type="checkbox" id="osToggle">
+                <span class="slider"></span>
+            </span>
+        </label>
+    </div>
+</div>
+
+<div id="hint">Enable switch to auto-open on next visit</div>
+
+<script>
+const HUB_URL = "https://raw.githubusercontent.com/katkirk012345-collab/Dvus-hub-/main/index.html";
+const OS_URL = "https://raw.githubusercontent.com/Cra-Z-Gaming/VUS-OS/refs/heads/main/index.html";
+const HUB_KEY = "vus_autolaunch_hub";
+const OS_KEY = "vus_autolaunch_os";
+
+const hubBtn = document.getElementById("hub");
+const osBtn = document.getElementById("os");
+const hubToggle = document.getElementById("hubToggle");
+const osToggle = document.getElementById("osToggle");
+const labelHub = document.getElementById("labelHub");
+const labelOs = document.getElementById("labelOs");
+
+function getEnabled(key, fallback) {
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : v === "true";
+}
+function setEnabled(key, value) {
+    localStorage.setItem(key, value);
+}
+function applyUI() {
+    const hubOn = getEnabled(HUB_KEY, true);   // Hub enabled by default
+    const osOn = getEnabled(OS_KEY, false);    // OS disabled by default
+    hubToggle.checked = hubOn;
+    osToggle.checked = osOn;
+    labelHub.classList.toggle("active", hubOn);
+    labelOs.classList.toggle("active", osOn);
+    hubBtn.classList.toggle("default", hubOn);
+    osBtn.classList.toggle("default", osOn);
+}
+
+hubToggle.addEventListener("change", () => {
+    setEnabled(HUB_KEY, hubToggle.checked);
+    applyUI();
+    flashSaved(labelHub);
+});
+osToggle.addEventListener("change", () => {
+    setEnabled(OS_KEY, osToggle.checked);
+    applyUI();
+    flashSaved(labelOs);
+});
+
+function flashSaved(labelEl) {
+    const original = labelEl.textContent;
+    labelEl.textContent = "Saved";
+    setTimeout(() => { labelEl.textContent = original; }, 900);
+}
+
+async function launch(url) {
+    const win = window.open("about:blank", "_blank");
+    if (!win) return;
+    const code = await fetch(url + "?v=" + Date.now()).then(r => r.text());
+    win.document.open();
+    win.document.write(code);
+    win.document.close();
+}
+
+hubBtn.onclick = () => launch(HUB_URL);
+osBtn.onclick = () => launch(OS_URL);
+
+applyUI();
+
+window.onload = () => {
+    if (getEnabled(HUB_KEY, true)) launch(HUB_URL);
+    if (getEnabled(OS_KEY, false)) launch(OS_URL);
+};
+</script>
+</body></html>
